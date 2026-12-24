@@ -1,0 +1,14 @@
+# Raw and processed datasets
+data/
+
+# Environment variables
+.env
+
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
