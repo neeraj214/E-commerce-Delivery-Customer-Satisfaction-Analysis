@@ -206,6 +206,7 @@ def main() -> int:
     on_time_scores = reviewed_df.loc[reviewed_df["is_late"] == 0, "review_score"]
     late_scores = reviewed_df.loc[reviewed_df["is_late"] == 1, "review_score"]
     u_stat, p_value = mannwhitneyu(on_time_scores, late_scores, alternative="greater")
+    p_str = "p < 0.001" if p_value < 0.001 else f"{p_value:.4f}"
     n1, n2 = len(on_time_scores), len(late_scores)
     prob_superiority = u_stat / (n1 * n2)
     rank_biserial_r = 2.0 * prob_superiority - 1.0
@@ -275,7 +276,7 @@ def main() -> int:
 ## 4. Statistical Test (One-Sided Mann-Whitney U)
 - **Hypothesis tested:** On-time orders are associated with higher review scores than late orders (`alternative="greater"`).
 - **U statistic:** {u_stat:,.1f}
-- **p-value:** {p_value:.4e}
+- **p-value:** {p_str}
 - **Rank-biserial correlation ($r$):** {rank_biserial_r:.4f}
 - **Probability of superiority ($P(\\text{{on-time}} > \\text{{late}})$):** {prob_superiority:.4f}
 
@@ -294,7 +295,7 @@ def main() -> int:
     print(f"Total delivered orders: {total_delivered:,}")
     print(f"Excluded (missing review_score): {missing_reviews:,}")
     print(f"Reviewed orders: {reviewed_count:,} (On Time: {on_time_count:,}, Late: {late_count:,})")
-    print(f"Mann-Whitney U={u_stat:,.1f}, p={p_value:.4e}, rank_biserial_r={rank_biserial_r:.4f}")
+    print(f"Mann-Whitney U={u_stat:,.1f}, {p_str}, rank_biserial_r={rank_biserial_r:.4f}")
     print(f"State gap holds: {state_holds}/{state_total}; Category gap holds: {cat_holds}/{cat_total}")
     print(f"Saved {DOCS_PATH} and charts in {IMAGES_DIR}")
     return 0
