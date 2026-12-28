@@ -31,7 +31,7 @@
 ## 4. Statistical Test (One-Sided Mann-Whitney U)
 - **Hypothesis tested:** On-time orders are associated with higher review scores than late orders (`alternative="greater"`).
 - **U statistic:** 467,370,637.5
-- **p-value:** 0.0000e+00
+- **p-value:** p < 0.001
 - **Rank-biserial correlation ($r$):** 0.6378
 - **Probability of superiority ($P(\text{on-time} > \text{late})$):** 0.8189
 
