@@ -1,0 +1,4 @@
+stage,on_time_mean_days,late_mean_days,mean_diff_days,on_time_median_days,late_median_days,median_diff_days
+Purchase to Approval,0.3948,0.501,0.1062,0.0139,0.0166,0.0027
+Approval to Carrier,2.6517,5.574,2.9223,1.792,3.0665,1.2745
+Carrier to Customer,8.0038,27.8751,19.8713,6.9563,26.1981,19.2417
