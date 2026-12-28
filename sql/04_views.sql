@@ -36,7 +36,7 @@ SELECT
     DATE(o.order_purchase_timestamp) AS order_date,
     c.customer_state,
     COALESCE(os.sales, 0.00) AS sales,
-    lr.review_score AS latest_review_score,
+    lr.review_score,
     CASE
         WHEN DATE(o.order_delivered_customer_date) > DATE(o.order_estimated_delivery_date) THEN 1
         ELSE 0
@@ -61,7 +61,7 @@ CREATE OR REPLACE VIEW v_order_category AS
 WITH order_category_sales AS (
     SELECT
         oi.order_id,
-        COALESCE(ct.product_category_name_english, 'unknown') AS category_english,
+        COALESCE(ct.product_category_name_english, p.product_category_name, 'unknown') AS category_english,
         SUM(oi.price + oi.freight_value) AS sales
     FROM order_items oi
     LEFT JOIN products p
@@ -70,7 +70,7 @@ WITH order_category_sales AS (
         ON p.product_category_name = ct.product_category_name
     GROUP BY
         oi.order_id,
-        COALESCE(ct.product_category_name_english, 'unknown')
+        COALESCE(ct.product_category_name_english, p.product_category_name, 'unknown')
 ),
 latest_reviews AS (
     SELECT
