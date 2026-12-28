@@ -92,6 +92,37 @@ def format_markdown_table(df: pd.DataFrame, float_cols: dict[str, str]) -> str:
     return "\n".join(lines)
 
 
+def compute_stage_timing(df: pd.DataFrame) -> tuple[pd.DataFrame, int, int, int]:
+    """Compute stage durations in days after excluding missing/impossible timestamps."""
+    has_all_ts = (
+        df["order_purchase_timestamp"].notna()
+        & df["order_approved_at"].notna()
+        & df["order_delivered_carrier_date"].notna()
+        & df["order_delivered_customer_date"].notna()
+    )
+    valid_seq = (
+        (df["order_approved_at"] >= df["order_purchase_timestamp"])
+        & (df["order_delivered_carrier_date"] >= df["order_approved_at"])
+        & (df["order_delivered_customer_date"] >= df["order_delivered_carrier_date"])
+    )
+    valid_mask = has_all_ts & valid_seq
+    excluded_missing = int((~has_all_ts).sum())
+    excluded_impossible = int((has_all_ts & ~valid_seq).sum())
+    excluded_total = int((~valid_mask).sum())
+
+    valid_df = df[valid_mask].copy()
+    valid_df["purchase_to_approval_days"] = (
+        valid_df["order_approved_at"] - valid_df["order_purchase_timestamp"]
+    ).dt.total_seconds() / 86400.0
+    valid_df["approval_to_carrier_days"] = (
+        valid_df["order_delivered_carrier_date"] - valid_df["order_approved_at"]
+    ).dt.total_seconds() / 86400.0
+    valid_df["carrier_to_customer_days"] = (
+        valid_df["order_delivered_customer_date"] - valid_df["order_delivered_carrier_date"]
+    ).dt.total_seconds() / 86400.0
+    return valid_df, excluded_total, excluded_missing, excluded_impossible
+
+
 def main() -> int:
     conn = get_db_connection()
     try:
@@ -157,65 +188,36 @@ def main() -> int:
     ]:
         orders_df[col] = pd.to_datetime(orders_df[col])
 
-    # 1. Stage timing for late orders (exclude missing timestamps & impossible date sequences)
+    # 1. Stage timing for on-time and late orders (exclude missing timestamps & impossible sequences)
+    on_time_df = orders_df[orders_df["is_late"] == 0].copy()
     late_df = orders_df[orders_df["is_late"] == 1].copy()
-    total_late_orders = len(late_df)
 
-    has_all_ts = (
-        late_df["order_purchase_timestamp"].notna()
-        & late_df["order_approved_at"].notna()
-        & late_df["order_delivered_carrier_date"].notna()
-        & late_df["order_delivered_customer_date"].notna()
-    )
-    valid_seq = (
-        (late_df["order_approved_at"] >= late_df["order_purchase_timestamp"])
-        & (late_df["order_delivered_carrier_date"] >= late_df["order_approved_at"])
-        & (late_df["order_delivered_customer_date"] >= late_df["order_delivered_carrier_date"])
-    )
-    stage_valid_mask = has_all_ts & valid_seq
-    excluded_stage_missing = int((~has_all_ts).sum())
-    excluded_stage_impossible = int((has_all_ts & ~valid_seq).sum())
-    excluded_stage_total = int((~stage_valid_mask).sum())
+    on_time_stage, ot_excl_total, ot_excl_missing, ot_excl_impossible = compute_stage_timing(on_time_df)
+    late_stage, late_excl_total, late_excl_missing, late_excl_impossible = compute_stage_timing(late_df)
 
-    stage_df = late_df[stage_valid_mask].copy()
-    stage_df["purchase_to_approval_days"] = (
-        stage_df["order_approved_at"] - stage_df["order_purchase_timestamp"]
-    ).dt.total_seconds() / 86400.0
-    stage_df["approval_to_carrier_days"] = (
-        stage_df["order_delivered_carrier_date"] - stage_df["order_approved_at"]
-    ).dt.total_seconds() / 86400.0
-    stage_df["carrier_to_customer_days"] = (
-        stage_df["order_delivered_customer_date"] - stage_df["order_delivered_carrier_date"]
-    ).dt.total_seconds() / 86400.0
-    stage_df["total_days"] = (
-        stage_df["purchase_to_approval_days"]
-        + stage_df["approval_to_carrier_days"]
-        + stage_df["carrier_to_customer_days"]
-    )
-
-    mean_total = stage_df["total_days"].mean()
-    stage_summary = pd.DataFrame(
-        [
+    stages = [
+        ("Purchase to Approval", "purchase_to_approval_days"),
+        ("Approval to Carrier", "approval_to_carrier_days"),
+        ("Carrier to Customer", "carrier_to_customer_days"),
+    ]
+    stage_rows = []
+    for label, col in stages:
+        ot_mean = on_time_stage[col].mean()
+        late_mean = late_stage[col].mean()
+        ot_med = on_time_stage[col].median()
+        late_med = late_stage[col].median()
+        stage_rows.append(
             {
-                "stage": "Purchase to Approval",
-                "mean_days": stage_df["purchase_to_approval_days"].mean(),
-                "median_days": stage_df["purchase_to_approval_days"].median(),
-                "share_of_total_pct": (stage_df["purchase_to_approval_days"].mean() / mean_total) * 100.0,
-            },
-            {
-                "stage": "Approval to Carrier",
-                "mean_days": stage_df["approval_to_carrier_days"].mean(),
-                "median_days": stage_df["approval_to_carrier_days"].median(),
-                "share_of_total_pct": (stage_df["approval_to_carrier_days"].mean() / mean_total) * 100.0,
-            },
-            {
-                "stage": "Carrier to Customer",
-                "mean_days": stage_df["carrier_to_customer_days"].mean(),
-                "median_days": stage_df["carrier_to_customer_days"].median(),
-                "share_of_total_pct": (stage_df["carrier_to_customer_days"].mean() / mean_total) * 100.0,
-            },
-        ]
-    )
+                "stage": label,
+                "on_time_mean_days": ot_mean,
+                "late_mean_days": late_mean,
+                "mean_diff_days": late_mean - ot_mean,
+                "on_time_median_days": ot_med,
+                "late_median_days": late_med,
+                "median_diff_days": late_med - ot_med,
+            }
+        )
+    stage_summary = pd.DataFrame(stage_rows)
 
     # 2. Seller delay flag (single-seller orders only)
     multi_seller_count = int((orders_df["seller_count"] != 1).sum())
@@ -274,7 +276,14 @@ def main() -> int:
     # Format tables for docs/findings.md
     stage_md = format_markdown_table(
         stage_summary,
-        {"mean_days": "{:.2f}", "median_days": "{:.2f}", "share_of_total_pct": "{:.1f}%"},
+        {
+            "on_time_mean_days": "{:.2f}",
+            "late_mean_days": "{:.2f}",
+            "mean_diff_days": "{:+.2f}",
+            "on_time_median_days": "{:.2f}",
+            "late_median_days": "{:.2f}",
+            "median_diff_days": "{:+.2f}",
+        },
     )
     state_md = format_markdown_table(
         state_rank.head(10)[
@@ -316,10 +325,9 @@ def main() -> int:
     step6_md = f"""
 {SECTION_HEADER}
 
-### 6.1 Delivery Stage Timing (Late Orders Only)
-- **Total late delivered orders:** {total_late_orders:,}
-- **Excluded from stage timing:** {excluded_stage_total:,} (missing timestamp: {excluded_stage_missing:,}; impossible date sequence: {excluded_stage_impossible:,})
-- **Late orders included in stage timing:** {len(stage_df):,}
+### 6.1 Delivery Stage Timing (On-Time vs. Late Orders)
+- **On-time orders:** {len(on_time_df):,} total; excluded {ot_excl_total:,} (missing: {ot_excl_missing:,}; impossible sequence: {ot_excl_impossible:,}); **{len(on_time_stage):,}** included.
+- **Late orders:** {len(late_df):,} total; excluded {late_excl_total:,} (missing: {late_excl_missing:,}; impossible sequence: {late_excl_impossible:,}); **{len(late_stage):,}** included.
 
 {stage_md}
 
@@ -353,7 +361,8 @@ def main() -> int:
         existing = existing.split(SECTION_HEADER)[0].rstrip() + "\n"
     DOCS_PATH.write_text(existing + step6_md, encoding="utf-8")
 
-    print(f"Excluded from stage timing: {excluded_stage_total:,} (missing={excluded_stage_missing:,}, impossible={excluded_stage_impossible:,})")
+    print(f"Excluded from stage timing (on-time): {ot_excl_total:,} (missing={ot_excl_missing:,}, impossible={ot_excl_impossible:,})")
+    print(f"Excluded from stage timing (late): {late_excl_total:,} (missing={late_excl_missing:,}, impossible={late_excl_impossible:,})")
     print(f"Excluded multi-seller orders: {multi_seller_count:,}; missing seller delay dates: {excluded_seller_delay_missing:,}")
     print(f"Excluded groups (<50 orders or no split): states={state_excluded}, categories={cat_excluded}, sellers={seller_excluded}")
     print(f"Top state: {top_state['customer_state']} (late={int(top_state['late_orders'])}, gap={top_state['score_gap']:.2f}, priority={top_state['priority']:,.1f})")
