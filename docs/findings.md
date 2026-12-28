@@ -66,3 +66,73 @@
 | stationery | 2105 | 146 | 4.43 | 2.32 | 2.12 | True |
 | perfumery | 2876 | 200 | 4.40 | 2.29 | 2.11 | True |
 | construction_tools_construction | 679 | 52 | 4.28 | 2.17 | 2.10 | True |
+
+## 6. Operational Priorities: What to Fix First
+
+### 6.1 Delivery Stage Timing (Late Orders Only)
+- **Total late delivered orders:** 6,534
+- **Excluded from stage timing:** 25 (missing timestamp: 1; impossible date sequence: 24)
+- **Late orders included in stage timing:** 6,509
+
+| stage | mean_days | median_days | share_of_total_pct |
+| --- | --- | --- | --- |
+| Purchase to Approval | 0.50 | 0.02 | 1.5% |
+| Approval to Carrier | 5.57 | 3.07 | 16.4% |
+| Carrier to Customer | 27.88 | 26.20 | 82.1% |
+
+### 6.2 Seller Dispatch Delay (`order_delivered_carrier_date > shipping_limit_date`)
+- **Excluded non-single-seller orders:** 1,275
+- **Excluded single-seller orders missing carrier/shipping limit date:** 1
+- **Single-seller orders evaluated:** 95,194
+- **Seller delay rate (all single-seller orders):** 9.10%
+- **Seller delay rate (on-time orders):** 7.72%
+- **Seller delay rate (late orders):** 27.79% (1,812 of 6,520 late orders)
+
+### 6.3 Priority Rankings (`priority = late_orders * (on_time_avg - late_avg)`, min 50 orders)
+
+#### Top 10 Customer States (excluded 1 states with < 50 orders or no late/on-time split)
+| customer_state | total_orders | late_orders | late_rate_pct | on_time_avg | late_avg | score_gap | priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RJ | 12211 | 1456 | 11.92% | 4.24 | 1.91 | 2.33 | 3,391.0 |
+| SP | 40266 | 1786 | 4.44% | 4.32 | 2.55 | 1.78 | 3,171.6 |
+| MG | 11285 | 505 | 4.47% | 4.28 | 2.36 | 1.92 | 968.4 |
+| BA | 3229 | 384 | 11.89% | 4.14 | 2.35 | 1.79 | 688.9 |
+| RS | 5326 | 321 | 6.03% | 4.31 | 2.21 | 2.11 | 676.1 |
+| SC | 3519 | 284 | 8.07% | 4.29 | 2.35 | 1.94 | 550.3 |
+| CE | 1273 | 174 | 13.67% | 4.25 | 2.04 | 2.21 | 383.7 |
+| ES | 1969 | 205 | 10.41% | 4.26 | 2.51 | 1.75 | 358.5 |
+| PE | 1579 | 149 | 9.44% | 4.30 | 2.03 | 2.26 | 337.2 |
+| PR | 4900 | 194 | 3.96% | 4.30 | 2.68 | 1.63 | 316.0 |
+
+#### Top 10 Product Categories (excluded 15 categories with < 50 orders or no late/on-time split)
+| category_english | total_orders | late_orders | late_rate_pct | on_time_avg | late_avg | score_gap | priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| health_beauty | 8601 | 633 | 7.36% | 4.38 | 2.34 | 2.04 | 1,289.2 |
+| bed_bath_table | 9177 | 668 | 7.28% | 4.14 | 2.23 | 1.90 | 1,271.6 |
+| sports_leisure | 7485 | 487 | 6.51% | 4.37 | 2.17 | 2.20 | 1,072.5 |
+| furniture_decor | 6260 | 440 | 7.03% | 4.19 | 2.33 | 1.86 | 817.8 |
+| watches_gifts | 5452 | 395 | 7.25% | 4.27 | 2.20 | 2.07 | 816.9 |
+| computers_accessories | 6498 | 407 | 6.26% | 4.20 | 2.27 | 1.93 | 786.5 |
+| housewares | 5709 | 300 | 5.25% | 4.30 | 2.26 | 2.04 | 612.1 |
+| auto | 3791 | 273 | 7.20% | 4.29 | 2.31 | 1.98 | 539.5 |
+| toys | 3773 | 232 | 6.15% | 4.38 | 2.13 | 2.25 | 521.1 |
+| telephony | 4069 | 287 | 7.05% | 4.17 | 2.43 | 1.74 | 500.2 |
+
+#### Top 10 Single-Seller Orders by Seller (excluded 2549 sellers with < 50 orders or no late/on-time split)
+| seller_id | total_orders | late_orders | late_rate_pct | on_time_avg | late_avg | score_gap | priority |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 4a3ca9315b744ce9f8e9374361493884 | 1655 | 166 | 10.03% | 4.09 | 2.25 | 1.84 | 305.6 |
+| 4869f7a5dfa277a7dca6462dcf3b52b2 | 1103 | 116 | 10.52% | 4.43 | 2.05 | 2.38 | 275.6 |
+| 1f50f920176fa81dab994f9023523100 | 1359 | 121 | 8.90% | 4.37 | 2.27 | 2.10 | 253.6 |
+| cc419e0650a3c5ba77189a1882b7556a | 1642 | 87 | 5.30% | 4.26 | 2.25 | 2.01 | 174.8 |
+| 8b321bb669392f5163d04c59e235e066 | 913 | 80 | 8.76% | 4.31 | 2.20 | 2.11 | 168.6 |
+| 7d13fca15225358621be4086e1eb0964 | 545 | 64 | 11.74% | 4.38 | 1.80 | 2.58 | 165.2 |
+| ea8482cd71df3c1969d7b9473ff13abc | 1110 | 95 | 8.56% | 4.20 | 2.52 | 1.68 | 159.8 |
+| 6560211a19b47992c3666cc44a7e94c0 | 1774 | 94 | 5.30% | 4.09 | 2.39 | 1.70 | 159.5 |
+| da8622b14eb17ae2831f4ac5b9dab84a | 1267 | 83 | 6.55% | 4.35 | 2.46 | 1.89 | 156.7 |
+| 620c87c171fb2a6dd6e8bb4dec959fc6 | 711 | 61 | 8.58% | 4.53 | 2.08 | 2.45 | 149.2 |
+
+### 6.4 Top 3 Problems to Fix First
+1. **Top State Bottleneck — `RJ`:** 1,456 late orders (11.92% late rate) with a 2.33-point review drop (`4.24` on-time vs. `1.91` late), yielding the highest state priority score (**3,391.0**).
+2. **Top Category Bottleneck — `health_beauty`:** 633 late orders (7.36% late rate) with a 2.04-point review drop (`4.38` on-time vs. `2.34` late), yielding the highest category priority score (**1,289.2**).
+3. **Top Seller Bottleneck — `4a3ca9315b744ce9f8e9374361493884`:** 166 late orders (10.03% late rate) with a 1.84-point review drop (`4.09` on-time vs. `2.25` late), yielding the highest seller priority score (**305.6**).
