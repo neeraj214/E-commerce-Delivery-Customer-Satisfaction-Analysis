@@ -16,7 +16,7 @@ INTO TABLE customers
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (@customer_id, @customer_unique_id, @customer_zip_code_prefix, @customer_city, @customer_state)
@@ -33,7 +33,7 @@ INTO TABLE sellers
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (@seller_id, @seller_zip_code_prefix, @seller_city, @seller_state)
@@ -49,7 +49,7 @@ INTO TABLE products
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (@product_id, @product_category_name, @product_name_lenght, @product_description_lenght, @product_photos_qty, @product_weight_g, @product_length_cm, @product_height_cm, @product_width_cm)
@@ -70,7 +70,7 @@ INTO TABLE category_translation
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (@product_category_name, @product_category_name_english)
@@ -84,7 +84,7 @@ INTO TABLE orders
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (@order_id, @customer_id, @order_status, @order_purchase_timestamp, @order_approved_at, @order_delivered_carrier_date, @order_delivered_customer_date, @order_estimated_delivery_date)
@@ -104,7 +104,7 @@ INTO TABLE order_items
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\n'
 IGNORE 1 LINES
 (@order_id, @order_item_id, @product_id, @seller_id, @shipping_limit_date, @price, @freight_value)
@@ -123,7 +123,7 @@ INTO TABLE order_reviews
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
-ESCAPED BY '"'
+ESCAPED BY ''
 LINES TERMINATED BY '\r\n'
 IGNORE 1 LINES
 (@review_id, @order_id, @review_score, @review_comment_title, @review_comment_message, @review_creation_date, @review_answer_timestamp)
