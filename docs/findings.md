@@ -69,16 +69,15 @@
 
 ## 6. Operational Priorities: What to Fix First
 
-### 6.1 Delivery Stage Timing (Late Orders Only)
-- **Total late delivered orders:** 6,534
-- **Excluded from stage timing:** 25 (missing timestamp: 1; impossible date sequence: 24)
-- **Late orders included in stage timing:** 6,509
+### 6.1 Delivery Stage Timing (On-Time vs. Late Orders)
+- **On-time orders:** 89,936 total; excluded 1,363 (missing: 14; impossible sequence: 1,349); **88,573** included.
+- **Late orders:** 6,534 total; excluded 25 (missing: 1; impossible sequence: 24); **6,509** included.
 
-| stage | mean_days | median_days | share_of_total_pct |
-| --- | --- | --- | --- |
-| Purchase to Approval | 0.50 | 0.02 | 1.5% |
-| Approval to Carrier | 5.57 | 3.07 | 16.4% |
-| Carrier to Customer | 27.88 | 26.20 | 82.1% |
+| stage | on_time_mean_days | late_mean_days | mean_diff_days | on_time_median_days | late_median_days | median_diff_days |
+| --- | --- | --- | --- | --- | --- | --- |
+| Purchase to Approval | 0.39 | 0.50 | +0.11 | 0.01 | 0.02 | +0.00 |
+| Approval to Carrier | 2.65 | 5.57 | +2.92 | 1.79 | 3.07 | +1.27 |
+| Carrier to Customer | 8.00 | 27.88 | +19.87 | 6.96 | 26.20 | +19.24 |
 
 ### 6.2 Seller Dispatch Delay (`order_delivered_carrier_date > shipping_limit_date`)
 - **Excluded non-single-seller orders:** 1,275
