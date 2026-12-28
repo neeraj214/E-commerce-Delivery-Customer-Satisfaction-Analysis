@@ -24,7 +24,7 @@ Every objective directly supports answering the core business question:
 
 **In Scope:**
 - Analyzing historical Olist order, customer, seller, product, payment/order item, and review datasets in MySQL 8.0.
-- Evaluating delivery timeliness (`delivered date > estimated delivery date`), review scores, and sales volume across time, states, and categories.
+- Evaluating delivery timeliness (`DATE(order_delivered_customer_date) > DATE(order_estimated_delivery_date)`), review scores, and sales volume across time, states, and categories.
 - Producing MySQL scripts, Python exploratory analysis, a Power BI Desktop dashboard, BA documents, and a GitHub project page.
 
 **Out of Scope:**
@@ -35,14 +35,14 @@ Every objective directly supports answering the core business question:
 
 ## 5. Key Performance Indicators (KPIs)
 
-A **late order** is defined as an order where the actual delivered date is after the estimated delivery date (`order_delivered_customer_date > order_estimated_delivery_date`).
+A **late order** is defined as `DATE(order_delivered_customer_date) > DATE(order_estimated_delivery_date)`.
 
 | KPI | Definition | Formula |
 | :--- | :--- | :--- |
 | **Sales** | Total monetary value of order items (price plus freight) | $\text{Sales} = \sum (\text{price} + \text{freight\_value})$ |
-| **Late Delivery Rate** | Percentage of delivered orders arriving after the estimated delivery date | $\text{Late Delivery Rate} = \frac{\text{Count of Late Delivered Orders}}{\text{Total Delivered Orders}} \times 100\%$ |
-| **Average Review Score** | Mean customer satisfaction rating (1 to 5 scale) | $\text{Average Review Score} = \frac{\sum \text{review\_score}}{\text{Count of Reviews}}$ |
-| **Days Late** | Number of days an order arrived after its estimated delivery date (for late orders) | $\text{Days Late} = \text{DATEDIFF}(\text{order\_delivered\_customer\_date}, \text{order\_estimated\_delivery\_date})$ |
+| **Late Delivery Rate** | Percentage of delivered orders where `DATE(order_delivered_customer_date) > DATE(order_estimated_delivery_date)` | $\text{Late Delivery Rate} = \frac{\text{Count of Late Delivered Orders}}{\text{Total Delivered Orders}} \times 100\%$ |
+| **Average Review Score** | Mean customer satisfaction rating (1 to 5 scale), using only the latest review per order | $\text{Average Review Score} = \frac{\sum \text{review\_score (latest per order)}}{\text{Count of Reviewed Orders}}$ |
+| **Days Late** | Number of days an order arrived after its estimated delivery date (for late orders) | $\text{Days Late} = \text{DATEDIFF}(\text{DATE}(\text{order\_delivered\_customer\_date}), \text{DATE}(\text{order\_estimated\_delivery\_date}))$ |
 
 ## 6. Functional Requirements
 1. **FR1 – Database Setup:** Store and structure the Olist CSV datasets in a MySQL 8.0 database (`olist_analysis`) with `utf8mb4` encoding.
